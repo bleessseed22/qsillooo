@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Quesillo</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: linear-gradient(135deg, #fff3b0, #ffcc00);
+}
+
+/* NAVBAR */
+.navbar {
+    background: #222;
+    color: white;
+    padding: 10px;
+    position: sticky;
+    top: 0;
+}
+
+.menu {
+    cursor: pointer;
+}
+
+.dropdown {
+    display: none;
+    background: white;
+    color: black;
+    position: absolute;
+    top: 40px;
+    left: 10px;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.dropdown a {
+    display: block;
+    margin: 5px 0;
+    cursor: pointer;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 20px;
+}
+
+/* CARRUSEL */
+.carrusel {
+    display: flex;
+    overflow-x: auto;
+    gap: 15px;
+    padding: 20px;
+    scroll-snap-type: x mandatory;
+}
+
+.producto {
+    min-width: 200px;
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    scroll-snap-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.producto img {
+    width: 100%;
+}
+
+/* INPUT */
+input {
+    width: 50px;
+}
+
+/* BOTONES */
+button {
+    background: green;
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 5px;
+}
+
+/* CARRITO */
+#carrito {
+    position: fixed;
+    right: 10px;
+    top: 60px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    width: 250px;
+}
+
+/* WHATS */
+.whatsapp {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: green;
+    color: white;
+    padding: 15px;
+    border-radius: 50%;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <span class="menu" onclick="toggleMenu()">☰ Productos</span>
+    <div class="dropdown" id="menu">
+        <a onclick="scrollToSection('alimentos')">🍞 Alimentos</a>
+        <a onclick="scrollToSection('bebidas')">🧃 Bebidas</a>
+        <a onclick="scrollToSection('limpieza')">🧼 Limpieza</a>
+    </div>
+</div>
+
+<header>
+    <h1> El Qsillo</h1>
+    <p>Todo para tu hogar</p>
+</header>
+
+<!-- CARRITO -->
+<div id="carrito">
+    <h3>🛒 Carrito</h3>
+    <ul id="lista"></ul>
+    <p>Total: $<span id="total">0</span></p>
+    <button onclick="enviarWhats()">Enviar pedido</button>
+</div>
+
+<!-- ALIMENTOS -->
+<h2 id="alimentos" style="padding-left:20px;">🍞 Alimentos</h2>
+<section class="carrusel">
+
+<div class="producto">
+<img src="https://via.placeholder.com/150">
+<h3>Pan Bimbo</h3>
+<p>$45</p>
+<input type="number" id="c1" value="1" min="1">
+<button onclick="agregar('Pan Bimbo',45,'c1')">Agregar</button>
+</div>
+
+<div class="producto">
+<img src="https://via.placeholder.com/150">
+<h3>Ferrero Rocher</h3>
+<p>$120</p>
+<input type="number" id="c2" value="1" min="1">
+<button onclick="agregar('Ferrero Rocher',120,'c2')">Agregar</button>
+</div>
+
+</section>
+
+<!-- BEBIDAS -->
+<h2 id="bebidas" style="padding-left:20px;">🧃 Bebidas</h2>
+<section class="carrusel">
+
+<div class="producto">
+<img src="https://via.placeholder.com/150">
+<h3>Jugo 1L</h3>
+<p>$30</p>
+<input type="number" id="c3" value="1" min="1">
+<button onclick="agregar('Jugo 1L',30,'c3')">Agregar</button>
+</div>
+
+<div class="producto">
+<img src="https://via.placeholder.com/150">
+<h3>Refresco</h3>
+<p>$18</p>
+<input type="number" id="c4" value="1" min="1">
+<button onclick="agregar('Refresco',18,'c4')">Agregar</button>
+</div>
+
+</section>
+
+<!-- LIMPIEZA -->
+<h2 id="limpieza" style="padding-left:20px;">🧼 Limpieza</h2>
+<section class="carrusel">
+
+<div class="producto">
+<img src="https://via.placeholder.com/150">
+<h3>Fabuloso 5L</h3>
+<p>$95</p>
+<input type="number" id="c5" value="1" min="1">
+<button onclick="agregar('Fabuloso 5L',95,'c5')">Agregar</button>
+</div>
+
+</section>
+
+<!-- BOTÓN WHATS -->
+<a class="whatsapp" href="https://wa.me/528681234567">💬</a>
+
+<script>
+let carrito = [];
+let total = 0;
+
+function toggleMenu() {
+    let menu = document.getElementById("menu");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({behavior: "smooth"});
+}
+
+function agregar(nombre, precio, idCantidad) {
+    let cantidad = parseInt(document.getElementById(idCantidad).value);
+    carrito.push({nombre, precio, cantidad});
+    total += precio * cantidad;
+    actualizar();
+}
+
+function actualizar() {
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    carrito.forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = `${item.nombre} x${item.cantidad} - $${item.precio * item.cantidad}`;
+        lista.appendChild(li);
+    });
+
+    document.getElementById("total").textContent = total;
+}
+
+function enviarWhats() {
+    let numero = "528683542889";
+    let mensaje = "Hola , quiero pedir:\n";
+
+    carrito.forEach(item => {
+        mensaje += `- ${item.nombre} x${item.cantidad} = $${item.precio * item.cantidad}\n`;
+    });
+
+    mensaje += `Total: $${total}`;
+
+    let url = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, "_blank");
+}
+</script>
+
+</body>
+</html>
